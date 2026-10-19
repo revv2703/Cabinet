@@ -6,6 +6,47 @@ A desktop file explorer for dependable local and removable-disk browsing. Cabine
 **Platforms:** Windows and macOS  
 **Planned stack:** Tauri 2, Rust, TypeScript, React, and Vite
 
+## Project vision
+
+Cabinet is a personal project focused on the file-management experience that feels simple, predictable, and local-first. It is meant for users who want to browse files on a machine or removable drive without a heavy app, a cloud sync layer, or a background indexing service that feels invasive.
+
+This project is intentionally small in scope. The goal is not to replace a full operating-system browser or a power-user file manager. Instead, it aims to be a dependable, readable tool for everyday file tasks: opening, moving, renaming, deleting, and navigating folders without surprising behavior.
+
+### Intended users
+
+- People who want a straightforward local file browser on Windows or macOS.
+- Users who prefer clear file operations over hidden background scanning.
+- Anyone working with removable media, such as external drives or flash storage.
+- People who care about clear permissions, transparent actions, and low-risk filesystem behavior.
+
+### Core principles
+
+- Keep the app local-first and transparent.
+- Make file operations understandable before they are executed.
+- Prefer explicit user intent over automatic scanning or background indexing.
+- Protect the user from silent destructive behavior.
+- Treat file-system access as privileged and permission-sensitive.
+
+## Current project status
+
+Cabinet has an initial Tauri/React application shell, but no file-browsing or file-operation features yet. The shell is intended for local development only; there is no user-ready installable release. The roadmap and safety decisions below describe intended behavior, not implemented features.
+
+## Privacy and filesystem safety
+
+Cabinet does not aim to index the full machine, watch all folders in the background, or collect file content for analytics or recommendations.
+
+Key expectations:
+
+- Only browse folders the user explicitly opens.
+- Do not scan the whole drive for suggestions or metadata without clear intent.
+- Keep visit-history data bounded and limited to folder metadata, not file contents.
+- Prefer OS-native file operations such as the recycle bin or trash behavior.
+- Never silently overwrite files during rename, copy, or move.
+- Report partial failures and permission errors clearly.
+- Treat symlinks, removable media, and inaccessible locations as edge cases to handle intentionally.
+
+These principles are part of the product design and should guide implementation from the first draft of the app.
+
 ## MVP features
 
 - Browse directories and display files and folders.
@@ -169,17 +210,56 @@ Test on Windows and macOS, including:
 - Symlinks, broken links, and links pointing outside the current directory.
 - Keyboard-only navigation, screen-reader labels, and visible focus.
 
+## Testing and validation workflow
+
+This project should be validated in a deliberately narrow way, focusing on filesystem behavior and safety rather than broad feature coverage. The goal is to prove that navigation, rename, copy, move, trash, and failure states behave predictably on real operating-system files.
+
+Suggested workflow:
+
+- Validate the app window, path bar, and file list on a clean local folder before moving to edge cases.
+- Test permission-denied paths and inaccessible directories separately from normal browsing.
+- Exercise copy and move paths with name collisions, deep paths, and removable media.
+- Check operations while files are changing, locked, or unexpectedly disappear from the filesystem.
+- Confirm keyboard-only navigation, focus states, and accessible labels after core interactions are in place.
+- Re-run the same validation set on both Windows and macOS before marking a release as ready.
+
 ## Development setup
 
-Create the initial project with:
+The initial app shell uses Tauri 2, Rust, React, TypeScript, and Vite. It is a development scaffold only; directory browsing and file operations are not implemented yet.
+
+### Prerequisites
+
+- Node.js 18 or newer and npm.
+- Rust stable with Cargo, installed through [rustup](https://rustup.rs/).
+- On macOS: Xcode Command Line Tools.
+- On Windows: Microsoft C++ Build Tools and the WebView2 runtime.
+
+Tauri's platform prerequisites can change; consult the [Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/) for the current requirements.
+
+### Install and run
+
+From the repository root:
 
 ```bash
-npm create tauri-app@latest
+npm install
+npm run tauri dev
 ```
 
-Choose the React + TypeScript frontend, then add Rust dependencies and Tauri plugins as needed. Keep Tauri capabilities narrow and add permissions intentionally. Check current platform requirements when creating the project. <citation src="3"></citation>
+Vite serves the frontend separately with `npm run dev`. The Tauri command starts that server and opens the desktop window. To build the frontend or package the desktop app:
 
-Pin minimum Windows and macOS versions after checking the requirements of the selected Tauri, Rust, WebView, and packaging versions. Avoid promising support for untested versions.
+```bash
+npm run build
+npm run tauri build
+```
+
+The npm dependency versions are pinned in `package.json`; Rust dependency major versions are declared in `src-tauri/Cargo.toml` and will be resolved into `src-tauri/Cargo.lock` on the first Cargo build. Commit the generated lockfile to keep application builds reproducible.
+
+For Rust-only checks while working on the backend:
+
+```bash
+cargo fmt --manifest-path src-tauri/Cargo.toml
+cargo check --manifest-path src-tauri/Cargo.toml
+```
 
 ## Completion criteria
 
