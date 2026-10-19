@@ -263,7 +263,7 @@ cargo check --manifest-path src-tauri/Cargo.toml
 
 ## Completion criteria
 
-- [ ] The app builds and opens a functional window.
+- [x] The app builds and opens a functional window.
 - [ ] Directory browsing works on local and removable disks.
 - [ ] Open, rename, copy, move, and trash actions work safely.
 - [ ] Errors and collisions are clear and non-destructive by default.
